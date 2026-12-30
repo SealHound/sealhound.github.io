@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Sealhound: digital forensics where AI has to prove it</title>
+<meta name="description" content="A forensic workflow engine where AI agents propose, independent verifiers check, and a human examiner signs off.">
+<meta name="theme-color" content="#1B4B8A">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sealhound: AI investigates. Evidence decides.">
+<meta property="og:description" content="A forensic workflow engine where AI agents propose, independent verifiers check, and a human examiner signs off.">
+<meta property="og:url" content="https://sealhound.github.io/sealhound/">
+<meta property="og:image" content="https://sealhound.github.io/sealhound/assets/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top wrap">
+  <a class="brand" href="#main"><img src="assets/favicon.svg" alt="" width="48" height="48">Sealhound</a>
+  <nav aria-label="Main">
+    <a href="#claim">Follow a claim</a>
+    <a href="#method">Method</a>
+    <a href="#status">Status</a>
+    <a href="#faq">Questions</a>
+    <a class="nav-cta" href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="hero wrap">
+  <div class="hero-text">
+    <h1><span>AI investigates.</span> <span>Evidence decides.</span></h1>
+    <p class="lead">A forensic workflow engine where AI agents propose, independent verifiers check, and a human examiner signs off.</p>
+    <p class="actions">
+      <a class="btn btn-main" href="#contact">Request a demo</a>
+      <a class="btn btn-line" href="#contact">Collaborate</a>
+    </p>
+    <p class="release"><strong>Pre-release, version 0.1.0.</strong> Shown by demo for now. <a href="#status">What works today</a></p>
+  </div>
+  <figure class="live" id="live">
+    <div class="live-in" role="img" aria-label="Animation: an AI agent proposes claims about a disk image. A verifier re-reads the evidence for each one and marks it confirmed or refuted, and every step is added to a ledger.">
+      <canvas id="disk"></canvas>
+      <p class="disk-cap"><span id="disk-cap">Disk image</span><span class="keys"><i class="k-ai"></i>read by AI <i class="k-ver"></i>re-read by verifier</span></p>
+      <div class="live-claim" id="live-claim">
+        <div>
+          <p class="live-who" id="live-who">AI agent proposes</p>
+          <p class="live-text" id="live-text">transfer-plan.docx was deleted</p>
+          <p class="live-state" id="live-state">Confirmed: the file record is marked unused</p>
+        </div>
+        <img id="live-seal" src="assets/verdict-confirmed.svg" alt="" width="76" height="76">
+      </div>
+      <div class="live-ledger"><p>Ledger</p><ol id="live-chain"><li>30e81bd4</li><li>9c5fa207</li><li>e1746b3d</li><li>5ad20f98</li></ol></div>
+    </div>
+    <figcaption><span>Illustration with invented data</span><button type="button" id="live-pause" hidden>Pause</button></figcaption>
+  </figure>
+</section>
+
+<section class="problem wrap">
+  <h2>A confident answer is not evidence</h2>
+  <div class="prose">
+    <p>AI can read through a seized disk faster than any person. It can also misread a date, invent a file path, or be steered by text planted in the very material it is reading. And it sounds equally sure every time.</p>
+    <p>An examiner can't put “the model said so” in a report. So Sealhound treats everything an AI says as a lead. A lead becomes a finding only when separate, deterministic code goes back to the evidence and reaches the same answer.</p>
+  </div>
+</section>
+
+<section class="claim-band" id="claim">
+  <div class="wrap">
+    <h2>Follow a claim</h2>
+    <p class="sub">Two claims from the same AI agent. One holds up and one doesn't. Step through each to see who does what, and what the ledger keeps.</p>
+
+    <div class="pick" id="pick" hidden>
+      <button type="button" aria-pressed="true" data-claim="a">A deleted file</button>
+      <button type="button" aria-pressed="false" data-claim="b">A photo's date</button>
+    </div>
+
+    <article class="record" id="claim-a" aria-label="Claim about a deleted file">
+      <header>
+        <h3>“This file was deleted from the laptop.”</h3>
+        <p>Illustrative case with invented data, simplified</p>
+      </header>
+      <ol>
+        <li>
+          <div class="act"><h4>Evidence is registered</h4><p>The examiner adds a laptop's disk image. Its hash matches the one taken at acquisition, so it is accepted.</p></div>
+          <p class="entry"><span>Evidence added</span> <code>30e81bd4</code></p>
+        </li>
+        <li>
+          <div class="act"><h4>The AI agent proposes</h4><p>Reading the file listing, it claims that <q>/Users/mara/Documents/transfer-plan.docx</q> exists on the disk and is deleted. The claim is stored as unverified.</p></div>
+          <p class="entry"><span>Claim recorded, unverified</span> <code>9c5fa207</code></p>
+        </li>
+        <li>
+          <div class="act"><h4>A verifier checks the evidence</h4><p>It ignores the listing the agent used. With its own parser, it reads the file system's master table straight from the disk image. The record is there, at that path, and marked as no longer in use.</p><div class="hex" role="img" aria-label="File record, first 32 bytes: In-use flag: 00 00, so the file is deleted"><p>File record, first 32 bytes</p><div class="bytes"><b>46</b><b>49</b><b>4C</b><b>45</b><b>30</b><b>00</b><b>03</b><b>00</b><b>9A</b><b>41</b><b>7C</b><b>02</b><b>00</b><b>00</b><b>00</b><b>00</b><b>05</b><b>00</b><b>01</b><b>00</b><b>38</b><b>00</b><b class="hit">00</b><b class="hit">00</b><b>A0</b><b>01</b><b>00</b><b>00</b><b>00</b><b>04</b><b>00</b><b>00</b></div><p class="readout">In-use flag: 00 00, so the file is deleted</p></div></div>
+          <p class="entry"><span>Verifier run</span> <code>e1746b3d</code></p>
+        </li>
+        <li>
+          <div class="act verdict ok"><img src="assets/verdict-confirmed.svg" alt="" width="72" height="72"><div><h4>Confirmed</h4><p>Two unrelated pieces of code reached the same answer.</p></div></div>
+          <p class="entry"><span>Claim confirmed</span> <code>5ad20f98</code></p>
+        </li>
+        <li>
+          <div class="act"><h4>It becomes a finding</h4><p>The report can now cite it, along with the tools that agreed. The examiner still reads and signs the report.</p></div>
+          <p class="entry"><span>Finding recorded</span> <code>b83c61ee</code></p>
+        </li>
+      </ol>
+    </article>
+
+    <article class="record" id="claim-b" aria-label="Claim about a photo's date">
+      <header>
+        <h3>“This photo was taken on 14 March.”</h3>
+        <p>Illustrative case with invented data, simplified</p>
+      </header>
+      <ol>
+        <li>
+          <div class="act"><h4>Evidence is registered</h4><p>The same disk image. An earlier step has already pulled the pictures out of it and stored each one by its hash.</p></div>
+          <p class="entry"><span>Evidence added</span> <code>30e81bd4</code></p>
+        </li>
+        <li>
+          <div class="act"><h4>The AI agent proposes</h4><p>It claims that the camera recorded this photo at <q>2025-03-14, 09:12</q>. It has mixed up two rows of a table, and nothing in its wording gives that away.</p></div>
+          <p class="entry"><span>Claim recorded, unverified</span> <code>47d9e0c2</code></p>
+        </li>
+        <li>
+          <div class="act"><h4>A verifier checks the evidence</h4><p>It opens the picture itself and reads the camera's metadata with a different library from the one that built the table. The camera recorded <q>2025-03-17, 18:40</q>.</p><div class="hex" role="img" aria-label="Camera's date field, 20 bytes: Reads 2025:03:17, not 14 March"><p>Camera's date field, 20 bytes</p><div class="bytes"><b class="hit">32</b><b class="hit">30</b><b class="hit">32</b><b class="hit">35</b><b class="hit">3A</b><b class="hit">30</b><b class="hit">33</b><b class="hit">3A</b><b class="hit">31</b><b class="hit">37</b><b>20</b><b>31</b><b>38</b><b>3A</b><b>34</b><b>30</b><b>3A</b><b>32</b><b>32</b><b>00</b></div><p class="readout">Reads 2025:03:17, not 14 March</p></div></div>
+          <p class="entry"><span>Verifier run</span> <code>0f6ab915</code></p>
+        </li>
+        <li>
+          <div class="act verdict no"><img src="assets/verdict-refuted.svg" alt="" width="72" height="72"><div><h4>Refuted</h4><p>The evidence says otherwise, however sure the AI sounded.</p></div></div>
+          <p class="entry"><span>Claim refuted</span> <code>d25e7734</code></p>
+        </li>
+        <li>
+          <div class="act"><h4>It never becomes a finding</h4><p>The report can't present it as one. The mistake isn't hidden either: the claim and its refutation stay on record for anyone who reviews the case.</p></div>
+          <p class="entry none"><span>No finding to record</span></p>
+        </li>
+      </ol>
+    </article>
+
+    <div class="controls" id="controls" hidden>
+      <button type="button" class="btn btn-main" id="next">Next step</button>
+      <button type="button" class="btn btn-line" id="reset">Start again</button>
+      <p id="progress" role="status"></p>
+    </div>
+    <p class="note">There is a third outcome. When a verifier can't settle a claim, it is marked inconclusive. It doesn't count as a finding, and a person can look into it.</p>
+  </div>
+</section>
+
+<section class="wrap case">
+  <h2>How a case runs</h2>
+  <ol class="steps" id="steps">
+    <li class="s0"><svg viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="M14 6H42L52 16V58H14ZM42 6V16H52M22 28H44M22 37H44M22 46H34"/></svg><h3>Set the limits</h3><p>The examiner writes a brief: the questions to answer, and what the warrant or consent covers.</p></li>
+    <li class="s1"><svg viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="M10 14H54V50H10ZM10 38H54M44 44H47M20 26L28 32L42 20"/></svg><h3>Bring in the evidence</h3><p>Each disk image is checked against its hash. A mismatch is refused, and the refusal is recorded.</p></li>
+    <li class="s2"><svg viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="M8 32H20M20 32L32 14H44M20 32H44M20 32L32 50H44M44 8H56V20H44ZM44 26H56V38H44ZM44 44H56V56H44Z"/></svg><h3>Run the workflow</h3><p>Forensic tools extract files, pictures and metadata. AI agents query the results and propose claims.</p></li>
+    <li class="s3"><svg viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="M28 8A20 20 0 1 0 28.01 8M42 42L58 58M19 28L26 35L38 21"/></svg><h3>Verify the claims</h3><p>Independent code tests each claim against the evidence. Confirmed claims become findings.</p></li>
+    <li class="s4"><svg viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="M10 46C16 30 22 26 24 32C26 40 18 48 24 48C30 48 30 38 36 38C40 38 38 46 44 46H54M8 58H56"/></svg><h3>Sign and hand over</h3><p>Every sentence of the report cites its source. The examiner signs, and the case exports as a bundle that can be checked offline.</p></li>
+  </ol>
+</section>
+
+<section class="wrap method" id="method">
+  <h2>Who may confirm a fact</h2>
+  <p class="sub">The architecture comes down to this table. Fast models sort, AI agents reason, and the engine runs the tools, keeps the record and enforces the limits. Only some of them have the authority to say something is true.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Who may confirm a fact">
+  <table>
+    <thead><tr><th scope="col">Part</th><th scope="col">What it does</th><th scope="col">May it confirm a fact?</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Forensic tools</th><td>Read disk images, list files, recover pictures, extract metadata</td><td class="no-c">No, they produce data</td></tr>
+      <tr><th scope="row">Classifier models</th><td>Sort large collections quickly and flag what scores above a set threshold</td><td class="no-c">No, they produce detections</td></tr>
+      <tr><th scope="row">AI agents</th><td>Query the data, reason about it, and suggest claims and next steps</td><td class="no-c">No, they produce unverified claims</td></tr>
+      <tr class="yes"><th scope="row">Verifiers</th><td>Work a claim out again from the evidence with separate code</td><td class="yes-c">Yes</td></tr>
+      <tr class="yes"><th scope="row">Examiner</th><td>Approves sensitive steps, signs the report, owns the case</td><td class="yes-c">Yes</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 class="second">What holds it to that</h2>
+  <dl class="guards">
+    <div><dt>Legal authority, enforced</dt><dd>The scope of the warrant becomes rules that are checked before every read, tool run, query and AI call. Anything not clearly allowed is denied. If the authority ends, work stops.</dd></div>
+    <div><dt>A ledger that shows tampering</dt><dd>Every action is an entry chained to the one before it and sealed with digital signatures. Refused actions are recorded too. Anyone with the public keys can check it offline.</dd></div>
+    <div><dt>Tools in isolation</dt><dd>Each tool runs in its own container with no network and read-only evidence. Inputs are hashed before and after, so a tool that alters them fails the run.</dd></div>
+    <div><dt>People at the gates</dt><dd>Work stops and waits for an examiner at the points that matter: viewing a flagged picture, first use of a cloud AI model, and signing the report. An AI can't approve its own request.</dd></div>
+    <div><dt>Care with sensitive material</dt><dd>Flagged pictures are blurred by default. Seeing one takes the right role, an approval and a ledger entry. They are never sent to a cloud AI model.</dd></div>
+  </dl>
+</section>
+
+<section class="forge-band" id="ledger">
+  <div class="wrap forge">
+    <div class="forge-text">
+      <h2>Try to change the record</h2>
+      <p>This is a small working copy of the idea behind the ledger. Each hash is computed from the entry's text and the hash before it. Edit any entry and see what happens.</p>
+      <p class="forge-actions" id="forge-actions" hidden>
+        <button type="button" class="btn btn-white" id="forge-edit">Change an entry for me</button>
+        <button type="button" class="btn btn-ghost" id="forge-cover" disabled>Cover it up</button>
+        <button type="button" class="btn btn-ghost" id="forge-reset" disabled>Restore</button>
+      </p>
+      <p class="forge-msg" id="forge-msg" role="status">The record is intact, and the signature matches it.</p>
+    </div>
+    <ol class="chain" id="chain">
+      <li><label for="e0">Entry 1</label><input id="e0" value="Evidence added by the examiner" autocomplete="off" spellcheck="false"><output for="e0"></output></li>
+      <li><label for="e1">Entry 2</label><input id="e1" value="AI agent claims the file was deleted" autocomplete="off" spellcheck="false"><output for="e1"></output></li>
+      <li><label for="e2">Entry 3</label><input id="e2" value="Verifier refutes the claim" autocomplete="off" spellcheck="false"><output for="e2"></output></li>
+      <li><label for="e3">Entry 4</label><input id="e3" value="Examiner reviews the result" autocomplete="off" spellcheck="false"><output for="e3"></output></li>
+      <li class="signed" id="signed"><img src="assets/verdict-confirmed.svg" alt="" width="56" height="56"><div><strong>Examiner's signature</strong><span id="signed-text">Signed over the last hash</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="wrap people">
+  <h2>Who we'd like to hear from</h2>
+  <div class="cols">
+    <div><h3>Examiners and labs</h3><p>See a full case, from brief to signed export. Then tell us where it would fail your procedures. That is the feedback the project needs most.</p><p><a href="#contact">Ask for a walkthrough</a></p></div>
+    <div><h3>Developers</h3><p>The engine is written in Rust. Tools, models and verifiers plug into it as containers behind a fixed contract, so new formats and checks can be added without touching the core.</p><p><a href="#contact">Talk about building on it</a></p></div>
+    <div><h3>Researchers</h3><p>How far can an AI agent be trusted in an investigation if it can never confirm its own work? If you study that, or have test data to challenge it, let's talk.</p><p><a href="#contact">Propose a study</a></p></div>
+  </div>
+</section>
+
+<section class="status-band" id="status">
+  <div class="wrap">
+  <h2>What works today, and what doesn't yet</h2>
+  <p class="sub">Sealhound is a working pre-release. This is where it stands.</p>
+  <div class="split">
+    <div>
+      <h3>Works today</h3>
+      <ul class="yes-list">
+        <li>Raw, E01, Ex01, AFF4, VMDK, VHD and VHDX disk images</li>
+        <li>NTFS and ext2, ext3 and ext4 file systems, including deleted files</li>
+        <li>Pictures: extraction, recovery from unused space, thumbnail caches, camera metadata and hash matching</li>
+        <li>Verified claims about files, picture hashes and camera metadata</li>
+        <li>Legal scope, ledger, approvals, cited reports and signed export</li>
+        <li>AI models on the lab's own network, or hosted ones with approval</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Not yet</h3>
+      <ul class="no-list">
+        <li>Speed on very large disks hasn't been measured. Tests so far use small images</li>
+        <li>The full test suite has run on macOS only. Linux testing is new</li>
+        <li>File claims can be verified on NTFS, but not yet on ext file systems</li>
+        <li>One picture check still shares a library with the tool it checks. Its findings say so</li>
+        <li>Phones, memory, email and chat aren't covered</li>
+        <li>File formats may still change between versions</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+</section>
+
+<section class="wrap faq" id="faq">
+  <h2>Questions</h2>
+  <div class="faq-list">
+    <details><summary>Does the AI decide anything about a case?</summary><p>No. It can query the data, suggest next steps from an approved list, and propose claims. It has no way to confirm a claim, approve a request or sign a report.</p></details>
+    <details><summary>Does evidence leave the lab?</summary><p>Not by default. The AI model can run on the lab's own network. A cloud model can be used only if the case's legal authority allows it and an examiner approves its first use. Flagged material is never sent to one.</p></details>
+    <details><summary>What if the evidence contains text meant to trick the AI?</summary><p>Everything the AI reads is treated as hostile. It works with a small fixed set of tools and a budget, and each call is checked against the case's authority. If it is fooled into a false claim, that claim still has to survive verification.</p></details>
+    <details><summary>Can its results be used in court?</summary><p>We make no claim about that. Admissibility depends on the jurisdiction, the case and the examiner. Sealhound aims to give an examiner the record they would need to explain and defend the work.</p></details>
+    <details><summary>Does it replace existing forensic tools?</summary><p>No. It coordinates tools and checks their output. The engine records which exact version of each tool ran, on what, and with what result.</p></details>
+    <details><summary>Is the source available?</summary><p>It is private during pre-release. <a href="#contact">Contact us to discuss access.</a></p></details>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap contact-in">
+    <div>
+      <h2>See it work on a case</h2>
+      <p>Request a demo or propose a collaboration by email. Tell us a little about your work and what you'd want to test. Please don't send case material or evidence.</p>
+      <!-- When the address is set, point the "#contact" buttons and links at mailto: with it. -->
+      <p class="address"><strong>Email:</strong> T.B.D.</p>
+    </div>
+    <div class="who"><img src="assets/seal-white.svg" alt="Sealhound emblem" width="150" height="150">
+      <h3>Who you'll be writing to</h3>
+      <p><strong>Name:</strong> T.B.D.</p>
+      <p><strong>About:</strong> T.B.D.</p>
+      <p><strong>Profile:</strong> T.B.D.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="wrap foot">
+  <p>Sealhound, pre-release 0.1.0</p>
+  <p>This site sets no cookies and has no trackers.</p>
+</footer>
+<script src="app.js" defer></script>
+</body>
+</html>
